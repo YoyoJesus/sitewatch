@@ -21,6 +21,8 @@ export const sites: Site[] = [
 	{ id: 'toolsmith-card', name: 'Toolsmith: Card', url: 'https://card.toolsmith.online' },
 	{ id: 'toolsmith-email', name: 'Toolsmith: Email', url: 'https://email.toolsmith.online' },
 	{ id: 'toolsmith-dependency', name: 'Toolsmith: Dependency Domino', url: 'https://dependency.toolsmith.online' },
+	{ id: 'toolsmith-cert', name: 'Toolsmith: Cert', url: 'https://cert.toolsmith.online' },
+	{ id: 'toolsmith-project', name: 'Toolsmith: Project', url: 'https://project.toolsmith.online' },
 	{ id: 'portfolio', name: 'Portfolio', url: 'https://asternberg.xyz' },
 	{
 		id: 'ksu-combat-robotics',
