@@ -39,9 +39,8 @@ export const sites: Site[] = [
 	{
 		id: 'blog',
 		name: 'Blog',
-		url: 'https://blog.yoyojesus.com',
-		unsure: true,
-		note: 'From websiteblog/src/lib/site.ts. The domain did not resolve when this was set up.'
+		url: 'https://blog.yoyojesus.xyz',
+		note: 'Linked from the portfolio and sitch pages. websiteblog/src/lib/site.ts still says blog.yoyojesus.com, which does not exist.'
 	},
 	{
 		id: 'anthology',
