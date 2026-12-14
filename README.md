@@ -72,7 +72,7 @@ See [`.env.example`](.env.example).
 
 ## Scheduled checks
 
-[`.github/workflows/checks.yml`](.github/workflows/checks.yml) is scheduled once a day at 12:17 UTC and also runs on manual dispatch. GitHub runs scheduled workflows on a best-effort basis, so runs can start late or be skipped when Actions is busy. **It does nothing until you add a repository secret named `DATABASE_URL`** (Settings, Secrets and variables, Actions). Until then each run prints a notice and skips its steps. Once the secret exists, each run applies migrations and then checks every site.
+[`.github/workflows/checks.yml`](.github/workflows/checks.yml) is scheduled every hour at 17 minutes past and also runs on manual dispatch. GitHub runs scheduled workflows on a best-effort basis, so runs can start late or be skipped when Actions is busy. **It does nothing until you add a repository secret named `DATABASE_URL`** (Settings, Secrets and variables, Actions). Until then each run prints a notice and skips its steps. Once the secret exists, each run applies migrations and then checks every site.
 
 GitHub runs scheduled workflows on a best-effort basis, so runs can start late or occasionally be skipped. GitHub also disables scheduled workflows in public repos after 60 days without repository activity; re-enable it from the Actions tab if that happens.
 

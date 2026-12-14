@@ -22,6 +22,6 @@
 	</main>
 
 	<footer class="border-t border-edge py-6 text-sm text-muted">
-		Checks run once a day. History is kept for {RETENTION_DAYS} days.
+		Checks run every hour. History is kept for {RETENTION_DAYS} days.
 	</footer>
 </div>
