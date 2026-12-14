@@ -1,0 +1,43 @@
+name: Uptime checks
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check for DATABASE_URL secret
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::The DATABASE_URL repository secret is not set, so the uptime checks were skipped. Add it under Settings > Secrets and variables > Actions to enable them."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.config.outputs.enabled == 'true'
+        run: npm ci
+      - if: steps.config.outputs.enabled == 'true'
+        run: npm run db:migrate
+      - if: steps.config.outputs.enabled == 'true'
+        run: npm run checks
