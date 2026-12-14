@@ -29,13 +29,15 @@ export const sites: Site[] = [
 		expect: 'https://www.ksucombat.club/'
 	},
 	{ id: 'speachlist', name: 'SpeachList', url: 'https://speach.asternberg.xyz' },
+	{ id: 'sitch', name: 'Sitch (asternberg.xyz)', url: 'https://sitch.asternberg.xyz' },
 	{
-		id: 'sitch',
-		name: 'Sitch',
-		url: 'https://sitch.asternberg.xyz',
-		unsure: true,
-		note: 'Not in any repo config; found because sitch-replacement.vercel.app redirects here.'
+		id: 'sitch-yoyojesus',
+		name: 'Sitch (yoyojesus.xyz)',
+		url: 'https://sitch.yoyojesus.xyz',
+		expect: 'https://sitch.asternberg.xyz/'
 	},
+	{ id: 'resume', name: 'Resume (asternberg.xyz)', url: 'https://resume.asternberg.xyz' },
+	{ id: 'resume-yoyojesus', name: 'Resume (yoyojesus.xyz)', url: 'https://resume.yoyojesus.xyz' },
 	{
 		id: 'blog',
 		name: 'Blog',
@@ -49,13 +51,7 @@ export const sites: Site[] = [
 		enabled: false,
 		note: 'No production URL found in the repo.'
 	},
-	{
-		id: 'drinks-menu',
-		name: 'Drinks menu',
-		url: '',
-		enabled: false,
-		note: 'astro.config.mjs still has the placeholder site https://example.com.'
-	},
+	{ id: 'drinks-menu', name: 'Drinks menu', url: 'https://drinks-menu-six.vercel.app' },
 	{
 		id: 'linktree',
 		name: 'Links',
