@@ -56,3 +56,33 @@ export interface Incident {
 	/** The error (or HTTP status) of the first failing check. */
 	error: string;
 }
+
+/** A check as the page shows it. */
+export interface CheckSummary {
+	checkedAt: Date;
+	up: boolean;
+	status: number | null;
+	responseMs: number;
+	error: string | null;
+}
+
+export interface UptimeWindows {
+	/** Percent of checks that were up, 0-100, or null when the window has no checks. */
+	day: number | null;
+	week: number | null;
+	month: number | null;
+}
+
+export interface SiteSummary {
+	site: Site;
+	latest: CheckSummary | null;
+	uptime: UptimeWindows;
+	/** The most recent checks, oldest first, for the history strip. */
+	recent: CheckSummary[];
+}
+
+export interface SiteDetail {
+	summary: SiteSummary;
+	/** Outages within the retention window, newest first. */
+	incidents: Incident[];
+}
