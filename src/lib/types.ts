@@ -1,0 +1,58 @@
+export interface Site {
+	/** Stable id used in the database and in URLs. Changing it orphans old history. */
+	id: string;
+	name: string;
+	/** The URL the checker requests. */
+	url: string;
+	/**
+	 * Where redirects are allowed to end. A check that redirects counts as up only if the final URL
+	 * has this origin and starts with this path. Defaults to `url`.
+	 */
+	expect?: string;
+	/** True when the production URL could not be confirmed from the repo. Listed in the README. */
+	unsure?: boolean;
+	/** Sites without a known URL stay in the config but are not checked or shown. */
+	enabled?: boolean;
+	note?: string;
+}
+
+export type ErrorKind =
+	'timeout' | 'tls' | 'dns' | 'connection' | 'too_many_redirects' | 'unexpected_redirect' | 'http' | 'other';
+
+export interface RedirectHop {
+	status: number;
+	location: string;
+}
+
+/** One check as the checker produces it, before it is stored. */
+export interface CheckResult {
+	siteId: string;
+	checkedAt: Date;
+	/** Final HTTP status, or null when no response arrived (timeout, DNS, TLS, connection). */
+	status: number | null;
+	/** Milliseconds from the first request to the final response headers, or to the failure. */
+	responseMs: number;
+	up: boolean;
+	redirects: RedirectHop[];
+	finalUrl: string | null;
+	errorKind: ErrorKind | null;
+	error: string | null;
+}
+
+/** The minimal shape uptime math needs, ordered oldest first. */
+export interface CheckPoint {
+	checkedAt: Date;
+	up: boolean;
+	status: number | null;
+	error: string | null;
+}
+
+export interface Incident {
+	start: Date;
+	/** Time of the first up check after the outage, or null while it is ongoing. */
+	end: Date | null;
+	durationMs: number;
+	checks: number;
+	/** The error (or HTTP status) of the first failing check. */
+	error: string;
+}
