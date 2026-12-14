@@ -78,6 +78,10 @@ GitHub runs scheduled workflows on a best-effort basis, so runs can start late o
 
 ## Deploy to Vercel
 
+### Sharing a database with other apps
+
+Everything sitewatch creates lives in its own Postgres schema, `sitewatch` (the `checks` table), plus its migration history in `drizzle.__sitewatch_migrations`. Drizzle's default `drizzle.__drizzle_migrations` table is left to other apps, and `drizzle.config.ts` filters to the `sitewatch` schema, so sitewatch's Drizzle commands never touch another app's tables. That makes it safe to point `DATABASE_URL` at a database another Drizzle app already uses.
+
 The site uses `@sveltejs/adapter-vercel` on the Node 24 runtime. No `vercel.json` is needed.
 
 1. Create a Postgres database with any provider (Neon, Supabase, Vercel Marketplace Postgres, and so on). If it offers a pooled connection string, use that one: the client already disables prepared statements so transaction-mode poolers work. Include `sslmode=require` if the provider expects TLS.
