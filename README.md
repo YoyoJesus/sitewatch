@@ -8,13 +8,6 @@ A GitHub Actions cron requests every site, follows redirects, and writes one row
 
 The one list of sites lives in [`src/lib/sites.config.ts`](src/lib/sites.config.ts), along with the timeout, redirect limit and retention period.
 
-These sites have no confirmed production URL, so they are disabled:
-
-| Site                         | Why                            |
-| ---------------------------- | ------------------------------ |
-| Anthology                    | No production URL in the repo. |
-| Links (linktree-replacement) | No production URL in the repo. |
-
 Some sites are served from two domains (resume and sitch on both `asternberg.xyz` and `yoyojesus.xyz`). Each domain is its own entry, because each can fail on its own, for example through DNS.
 
 Disabled sites stay in the config but are not checked or shown. Give them a `url` and remove `enabled: false` to start watching them.

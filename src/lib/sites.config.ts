@@ -44,21 +44,9 @@ export const sites: Site[] = [
 		url: 'https://blog.yoyojesus.xyz',
 		note: 'Linked from the portfolio and sitch pages. websiteblog/src/lib/site.ts still says blog.yoyojesus.com, which does not exist.'
 	},
-	{
-		id: 'anthology',
-		name: 'Anthology',
-		url: '',
-		enabled: false,
-		note: 'No production URL found in the repo.'
-	},
+	{ id: 'anthology', name: 'Anthology', url: 'https://media.yoyojesus.xyz' },
 	{ id: 'drinks-menu', name: 'Drinks menu', url: 'https://drinks-menu-six.vercel.app' },
-	{
-		id: 'linktree',
-		name: 'Links',
-		url: '',
-		enabled: false,
-		note: 'No production URL found in the repo.'
-	}
+	{ id: 'linktree', name: 'Links', url: 'https://yoyojesus.xyz' }
 ];
 
 export const activeSites: Site[] = sites.filter((s) => s.enabled !== false && s.url !== '');
