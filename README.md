@@ -8,14 +8,14 @@ A GitHub Actions cron requests every site, follows redirects, and writes one row
 
 The one list of sites lives in [`src/lib/sites.config.ts`](src/lib/sites.config.ts), along with the timeout, redirect limit and retention period.
 
-These URLs could not be confirmed from the repos and need a look:
+These sites have no confirmed production URL, so they are disabled:
 
-| Site                         | URL in config                  | Why it is marked                                                        |
-| ---------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| Sitch                        | `https://sitch.asternberg.xyz` | No repo config names it. `sitch-replacement.vercel.app` redirects here. |
-| Anthology                    | none, disabled                 | No production URL in the repo.                                          |
-| Drinks menu                  | none, disabled                 | `astro.config.mjs` still has the placeholder `https://example.com`.     |
-| Links (linktree-replacement) | none, disabled                 | No production URL in the repo.                                          |
+| Site                         | Why                            |
+| ---------------------------- | ------------------------------ |
+| Anthology                    | No production URL in the repo. |
+| Links (linktree-replacement) | No production URL in the repo. |
+
+Some sites are served from two domains (resume and sitch on both `asternberg.xyz` and `yoyojesus.xyz`). Each domain is its own entry, because each can fail on its own, for example through DNS.
 
 Disabled sites stay in the config but are not checked or shown. Give them a `url` and remove `enabled: false` to start watching them.
 
@@ -76,6 +76,15 @@ See [`.env.example`](.env.example).
 
 GitHub runs scheduled workflows on a best-effort basis, so runs can start late or occasionally be skipped. GitHub also disables scheduled workflows in public repos after 60 days without repository activity; re-enable it from the Actions tab if that happens.
 
-## Deployment
+## Deploy to Vercel
 
-The site uses `@sveltejs/adapter-vercel`. On Vercel, import the repo with the SvelteKit preset and set `DATABASE_URL` (and optionally `PUBLIC_SITE_URL`). Use the same database as the checker secret. Hosting for Postgres is not chosen yet; any provider that gives a standard connection string works.
+The site uses `@sveltejs/adapter-vercel` on the Node 24 runtime. No `vercel.json` is needed.
+
+1. Create a Postgres database with any provider (Neon, Supabase, Vercel Marketplace Postgres, and so on). If it offers a pooled connection string, use that one: the client already disables prepared statements so transaction-mode poolers work. Include `sslmode=require` if the provider expects TLS.
+2. Apply the migrations once from your machine: `DATABASE_URL=<connection string> npm run db:migrate`. The scheduled workflow also applies them on every run.
+3. In Vercel, import the GitHub repo. The SvelteKit preset is detected; keep the default build command and output settings.
+4. In the Vercel project's environment variables, set `DATABASE_URL` for Production (and Preview if you want previews to show data). Optionally set `PUBLIC_SITE_URL` to the page's public origin.
+5. Add the same `DATABASE_URL` as a GitHub Actions repository secret so the checker can write to it, then run the **Uptime checks** workflow once from the Actions tab to fill in the first rows.
+6. Point your domain at the Vercel project in Vercel's domain settings.
+
+Pages are cached at Vercel's edge for 60 seconds, so a request does not hit the database on every view. If `DATABASE_URL` is missing or the database is unreachable, the page shows a notice instead of failing.
