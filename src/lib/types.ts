@@ -14,10 +14,25 @@ export interface Site {
 	/** Sites without a known URL stay in the config but are not checked or shown. */
 	enabled?: boolean;
 	note?: string;
+	/** Extra requests that must also pass, for pages that load fine while the app behind them is broken. */
+	probes?: Probe[];
+}
+
+/** One extra request made after the main page check passes. Redirects are not followed. */
+export interface Probe {
+	/** Path on the site's origin, such as `/login`. */
+	path: string;
+	method?: 'GET' | 'POST';
+	/** Sent as a urlencoded form body. POST probes also send the site's origin as the Origin header. */
+	form?: Record<string, string>;
+	/** Status codes that mean the feature works. */
+	expectStatus: number[];
+	/** Text the response body must contain. */
+	expectText?: string;
 }
 
 export type ErrorKind =
-	'timeout' | 'tls' | 'dns' | 'connection' | 'too_many_redirects' | 'unexpected_redirect' | 'http' | 'other';
+	'timeout' | 'tls' | 'dns' | 'connection' | 'too_many_redirects' | 'unexpected_redirect' | 'http' | 'probe' | 'other';
 
 export interface RedirectHop {
 	status: number;

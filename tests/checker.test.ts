@@ -108,6 +108,57 @@ describe('checkSite', () => {
 	});
 });
 
+describe('checkSite probes', () => {
+	type Seen = { url: string; method: string; origin: string | null; body: string };
+
+	function probeFetch(probe: { status: number; body?: string }, seen: Seen[] = []): typeof fetch {
+		return async (input, init) => {
+			const url = String(input);
+			if (url === 'https://example.test') return new Response(null, { status: 200 });
+			const headers = new Headers(init?.headers);
+			seen.push({
+				url,
+				method: init?.method ?? 'GET',
+				origin: headers.get('origin'),
+				body: init?.body ? String(init.body) : ''
+			});
+			return new Response(probe.body ?? null, { status: probe.status });
+		};
+	}
+
+	const withLoginProbe: Site = {
+		...site,
+		probes: [{ path: '/login', method: 'POST', form: { password: 'wrong' }, expectStatus: [400, 429] }]
+	};
+
+	it('is up when the probe returns an expected status, and posts the form with an Origin header', async () => {
+		const seen: Seen[] = [];
+		const r = await checkSite(withLoginProbe, { fetch: probeFetch({ status: 400 }, seen) });
+		expect(r).toMatchObject({ up: true, status: 200, finalUrl: 'https://example.test' });
+		expect(seen).toEqual([
+			{ url: 'https://example.test/login', method: 'POST', origin: 'https://example.test', body: 'password=wrong' }
+		]);
+	});
+
+	it('is down when the page loads but the probe gets a server error', async () => {
+		const r = await checkSite(withLoginProbe, { fetch: probeFetch({ status: 500 }) });
+		expect(r).toMatchObject({
+			up: false,
+			status: 500,
+			errorKind: 'probe',
+			finalUrl: 'https://example.test/login',
+			error: 'POST /login returned HTTP 500, expected 400 or 429'
+		});
+	});
+
+	it('is down when the probe body is missing the expected text', async () => {
+		const s: Site = { ...site, probes: [{ path: '/', expectStatus: [200], expectText: 'Ready' }] };
+		expect((await checkSite(s, { fetch: probeFetch({ status: 200, body: 'Ready' }) })).up).toBe(true);
+		const r = await checkSite(s, { fetch: probeFetch({ status: 200, body: 'Something went wrong' }) });
+		expect(r).toMatchObject({ up: false, errorKind: 'probe', error: 'GET / did not contain "Ready"' });
+	});
+});
+
 describe('checkSite timeout against a local server', () => {
 	let server: Server;
 	let url: string;

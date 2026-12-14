@@ -44,7 +44,14 @@ export const sites: Site[] = [
 		url: 'https://blog.yoyojesus.xyz',
 		note: 'Linked from the portfolio and sitch pages. websiteblog/src/lib/site.ts still says blog.yoyojesus.com, which does not exist.'
 	},
-	{ id: 'anthology', name: 'Anthology', url: 'https://media.yoyojesus.xyz' },
+	{
+		id: 'anthology',
+		name: 'Anthology',
+		url: 'https://media.yoyojesus.xyz',
+		expect: 'https://media.yoyojesus.xyz/login',
+		note: 'The sign-in page renders without the database, so a wrong-password sign-in checks that the backend answers.',
+		probes: [{ path: '/login', method: 'POST', form: { password: 'sitewatch-probe' }, expectStatus: [400, 429] }]
+	},
 	{ id: 'drinks-menu', name: 'Drinks menu', url: 'https://drinks-menu-six.vercel.app' },
 	{ id: 'linktree', name: 'Links', url: 'https://yoyojesus.xyz' }
 ];
