@@ -1,7 +1,10 @@
-import { boolean, index, integer, jsonb, pgTable, serial, smallint, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgSchema, serial, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import type { ErrorKind, RedirectHop } from '../../types';
 
-export const checks = pgTable(
+// Its own Postgres schema, so it can share a database with other apps without name clashes.
+export const sitewatch = pgSchema('sitewatch');
+
+export const checks = sitewatch.table(
 	'checks',
 	{
 		id: serial('id').primaryKey(),

@@ -8,6 +8,10 @@ if (!url) {
 }
 
 const { db, close } = createDb(url, { max: 1 });
-await migrate(db, { migrationsFolder: './drizzle' });
+await migrate(db, {
+	migrationsFolder: './drizzle',
+	migrationsSchema: 'drizzle',
+	migrationsTable: '__sitewatch_migrations'
+});
 await close();
 console.log('Migrations applied');

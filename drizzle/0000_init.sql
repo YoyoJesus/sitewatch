@@ -1,4 +1,6 @@
-CREATE TABLE "checks" (
+CREATE SCHEMA "sitewatch";
+--> statement-breakpoint
+CREATE TABLE "sitewatch"."checks" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"site_id" text NOT NULL,
 	"checked_at" timestamp with time zone NOT NULL,
@@ -11,5 +13,5 @@ CREATE TABLE "checks" (
 	"error" text
 );
 --> statement-breakpoint
-CREATE INDEX "checks_site_time_idx" ON "checks" USING btree ("site_id","checked_at" DESC NULLS LAST);--> statement-breakpoint
-CREATE INDEX "checks_time_idx" ON "checks" USING btree ("checked_at");
+CREATE INDEX "checks_site_time_idx" ON "sitewatch"."checks" USING btree ("site_id","checked_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "checks_time_idx" ON "sitewatch"."checks" USING btree ("checked_at");

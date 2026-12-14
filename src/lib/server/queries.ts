@@ -52,7 +52,7 @@ async function getUptimeCounts(db: Db, sites: Site[], now: Date): Promise<Map<st
 			count(*) filter (where checked_at >= ${week}::timestamptz) as week_total,
 			count(*) filter (where up) as month_up,
 			count(*) as month_total
-		from checks
+		from ${checks}
 		where site_id in (${idList(sites)}) and checked_at >= ${month}::timestamptz
 		group by site_id
 	`);
@@ -78,7 +78,7 @@ async function getRecentChecks(
 		from (
 			select site_id, checked_at, up, status, response_ms, error,
 				row_number() over (partition by site_id order by checked_at desc) as rn
-			from checks
+			from ${checks}
 			where site_id in (${idList(sites)}) and checked_at >= ${since(now, WINDOWS.month)}::timestamptz
 		) ranked
 		where rn <= ${recentCount}

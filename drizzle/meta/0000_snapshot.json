@@ -1,12 +1,12 @@
 {
-  "id": "a7b96095-edae-4e88-8a13-360ab8fa43ee",
+  "id": "a965afc4-0345-4567-a632-32f738ef1ae0",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.checks": {
+    "sitewatch.checks": {
       "name": "checks",
-      "schema": "",
+      "schema": "sitewatch",
       "columns": {
         "id": {
           "name": "id",
@@ -117,7 +117,9 @@
     }
   },
   "enums": {},
-  "schemas": {},
+  "schemas": {
+    "sitewatch": "sitewatch"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},
