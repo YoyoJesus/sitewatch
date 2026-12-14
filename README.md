@@ -22,8 +22,11 @@ Each check records the time, final HTTP status, response time, every redirect ho
 | Redirects ending in a 2xx at the expected place (`expect` in the config, defaulting to `url`) | up        |
 | Redirects ending anywhere else, or more than 10 hops                                          | down      |
 | 4xx or 5xx                                                                                    | down      |
-| Timeout (15 seconds for the whole redirect chain)                                             | down      |
+| Timeout (15 seconds for the redirect chain and any probes)                                    | down      |
 | TLS, DNS or connection error                                                                  | down      |
+| A probe that gets an unexpected status or is missing its expected text                        | down      |
+
+A page can load while the app behind it is broken. For example, a sign-in page that renders without touching the database still returns 200 when the database is down. For those sites, add `probes` to the config entry: extra requests made after the main page passes, each with the status codes that mean it works and, optionally, text the body must contain. POST probes send their form fields and the site's origin as the `Origin` header. Anthology uses one that signs in with a wrong password and expects a 400 (or 429 when rate limited), so a 500 from the backend counts as down.
 
 Uptime is the share of checks that were up in the last 24 hours, 7 days and 30 days. An incident is a run of consecutive down checks, from the first failing check to the next good one. Rows older than 90 days are deleted after each checker run.
 

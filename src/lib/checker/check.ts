@@ -1,5 +1,5 @@
 import { MAX_REDIRECTS, TIMEOUT_MS } from '../sites.config';
-import type { CheckResult, ErrorKind, RedirectHop, Site } from '../types';
+import type { CheckResult, ErrorKind, Probe, RedirectHop, Site } from '../types';
 
 export interface CheckOptions {
 	fetch?: typeof fetch;
@@ -67,6 +67,7 @@ const LABELS: Record<ErrorKind, string> = {
 	too_many_redirects: 'Redirects',
 	unexpected_redirect: 'Redirect',
 	http: 'HTTP',
+	probe: 'Probe',
 	other: 'Error'
 };
 
@@ -113,6 +114,39 @@ async function discardBody(res: Response): Promise<void> {
 	} catch {
 		// The body is not needed, so a failure to cancel it does not matter.
 	}
+}
+
+interface ProbeOutcome {
+	url: string;
+	status: number;
+	/** Why the probe failed, or null when it passed. */
+	failure: string | null;
+}
+
+async function runProbe(probe: Probe, site: Site, doFetch: typeof fetch, signal: AbortSignal): Promise<ProbeOutcome> {
+	const url = new URL(probe.path, site.url);
+	const method = probe.method ?? 'GET';
+	const headers: Record<string, string> = { 'user-agent': USER_AGENT, accept: 'text/html,*/*' };
+	if (method !== 'GET') headers.origin = url.origin;
+	const res = await doFetch(url.toString(), {
+		method,
+		redirect: 'manual',
+		signal,
+		headers,
+		body: probe.form ? new URLSearchParams(probe.form) : undefined
+	});
+	const label = `${method} ${url.pathname}`;
+	const outcome = (failure: string | null): ProbeOutcome => ({ url: url.toString(), status: res.status, failure });
+	if (!probe.expectStatus.includes(res.status)) {
+		await discardBody(res);
+		return outcome(`${label} returned HTTP ${res.status}, expected ${probe.expectStatus.join(' or ')}`);
+	}
+	if (probe.expectText === undefined) {
+		await discardBody(res);
+		return outcome(null);
+	}
+	const body = await res.text();
+	return outcome(body.includes(probe.expectText) ? null : `${label} did not contain "${probe.expectText}"`);
 }
 
 export async function checkSite(site: Site, options: CheckOptions = {}): Promise<CheckResult> {
@@ -166,6 +200,10 @@ export async function checkSite(site: Site, options: CheckOptions = {}): Promise
 			if (status < 200 || status >= 300) return down('http', `HTTP ${status}`, status, url);
 			if (redirects.length > 0 && !isExpectedDestination(url, site)) {
 				return down('unexpected_redirect', `Redirected to ${url}`, status, url);
+			}
+			for (const probe of site.probes ?? []) {
+				const outcome = await runProbe(probe, site, doFetch, signal);
+				if (outcome.failure) return down('probe', outcome.failure, outcome.status, outcome.url);
 			}
 			return result({ up: true, status, finalUrl: url });
 		}
